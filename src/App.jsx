@@ -1,4 +1,4 @@
-import { useState , useCallback , useEffect } from "react";
+import { useState , useCallback , useEffect , useRef } from "react";
 
 
 function App () {
@@ -9,6 +9,9 @@ function App () {
   const [isNumberAllowed , setIsNumberAllowed] = useState(false) //Using bool value to check are numbers to be used or not in the password and false by default so we can choose it
   const [isSpecialCharacterAllowed , setIsSpecialCharacterAllowed] = useState(false) //same as numbers
   const [password , setPassword] = useState("") //For setting the password
+
+  // Password reference for showing the copy button working
+  const passwordRef = useRef(null)
 
   const passwordGenerator = useCallback( () => {
     let pass = "";
@@ -27,6 +30,12 @@ function App () {
 
   } , [length , isNumberAllowed , isSpecialCharacterAllowed , setPassword]) 
 
+  const copyPasswordToClipboard = useCallback(() => {
+    passwordRef.current?.select()
+    passwordRef.current?.setSelectionRange(0,14)
+    window.navigator.clipboard.writeText(password)
+  } , [password] )
+
   useEffect( () => {
     passwordGenerator()
   } , [length , isNumberAllowed , isSpecialCharacterAllowed , passwordGenerator] )
@@ -42,9 +51,10 @@ function App () {
             className="outline-none w-full px-3 py-2 bg-white text-black"
             placeholder="password"
             readOnly
+            ref={passwordRef}
           />
 
-          <button className="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 font-medium">
+          <button className="bg-blue-700 hover:bg-blue-800 text-white px-4 py-2 font-medium" onClick={copyPasswordToClipboard}>
             Copy
           </button>
         </div>
